@@ -39,6 +39,15 @@ const connectDB = async () => {
     );
   }
 
+  if (
+    !env.mongoUri.startsWith('mongodb://') &&
+    !env.mongoUri.startsWith('mongodb+srv://')
+  ) {
+    throw new Error(
+      `MONGO_URI is invalid (received ${env.mongoUri.length} characters, does not start with "mongodb://" or "mongodb+srv://"). Check the MONGO_URI value in your hosting dashboard.`
+    );
+  }
+
   ensureSrvDnsResolution(env.mongoUri);
 
   mongoose.connection.on('connected', () => {
