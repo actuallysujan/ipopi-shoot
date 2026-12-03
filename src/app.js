@@ -10,6 +10,9 @@ const { notFound, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
+// Trust first proxy (required on Render / Heroku / Nginx for express-rate-limit)
+app.set('trust proxy', 1);
+
 // Security & CORS
 app.use(helmet());
 app.use(
