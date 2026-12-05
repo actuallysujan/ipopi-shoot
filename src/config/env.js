@@ -37,6 +37,16 @@ const env = {
     email: process.env.SUPER_ADMIN_EMAIL || 'admin@ipopi.com',
     password: process.env.SUPER_ADMIN_PASSWORD || 'Admin@123456',
   },
+  firebase: {
+    serviceAccountJson: (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim(),
+    projectId: (process.env.FIREBASE_PROJECT_ID || '').trim(),
+    clientEmail: (process.env.FIREBASE_CLIENT_EMAIL || '').trim(),
+    privateKey: (process.env.FIREBASE_PRIVATE_KEY || '')
+      .replace(/^["']|["']$/g, '')
+      .replace(/\\n/g, '\n')
+      .trim(),
+  },
+  reminderPollIntervalMs: Number(process.env.REMINDER_POLL_INTERVAL_MS) || 60000,
 };
 
 module.exports = env;

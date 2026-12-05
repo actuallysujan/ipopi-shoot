@@ -1,4 +1,6 @@
 const User = require('../models/User');
+const CalendarEvent = require('../models/CalendarEvent');
+const Notification = require('../models/Notification');
 const ApiError = require('../utils/ApiError');
 const { ROLES } = require('../constants/roles');
 
@@ -193,6 +195,14 @@ const deleteUser = async (req, res) => {
       { $set: { teamLeader: null } }
     );
   }
+
+  await Promise.all([
+    CalendarEvent.updateMany(
+      { assignees: targetUser._id },
+      { $pull: { assignees: targetUser._id } }
+    ),
+    Notification.deleteMany({ recipient: targetUser._id }),
+  ]);
 
   await targetUser.deleteOne();
 

@@ -1,0 +1,45 @@
+const EVENT_TYPES = Object.freeze({
+  SHOOT: 'shoot',
+  MEETING: 'meeting',
+  EDITING: 'editing',
+  DELIVERY: 'delivery',
+  DEADLINE: 'deadline',
+  REMINDER: 'reminder',
+  OTHER: 'other',
+});
+
+const ALL_EVENT_TYPES = Object.freeze(Object.values(EVENT_TYPES));
+
+const EVENT_STATUSES = Object.freeze({
+  SCHEDULED: 'scheduled',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+});
+
+const ALL_EVENT_STATUSES = Object.freeze(Object.values(EVENT_STATUSES));
+
+const EVENT_PRIORITIES = Object.freeze({
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+  URGENT: 'urgent',
+});
+
+const ALL_EVENT_PRIORITIES = Object.freeze(Object.values(EVENT_PRIORITIES));
+
+const DEVICE_PLATFORMS = Object.freeze(['web', 'android', 'ios', 'other']);
+
+// Default reminders: 1440 mins (1 day before) and 60 mins (1 hour before)
+const DEFAULT_REMINDER_MINUTES = Object.freeze([1440, 60]);
+
+module.exports = {
+  EVENT_TYPES,
+  ALL_EVENT_TYPES,
+  EVENT_STATUSES,
+  ALL_EVENT_STATUSES,
+  EVENT_PRIORITIES,
+  ALL_EVENT_PRIORITIES,
+  DEVICE_PLATFORMS,
+  DEFAULT_REMINDER_MINUTES,
+};

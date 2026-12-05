@@ -1,6 +1,37 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { ALL_ROLES, ROLES } = require('../constants/roles');
+const { DEVICE_PLATFORMS } = require('../constants/calendar');
+
+const fcmTokenSubSchema = new mongoose.Schema(
+  {
+    token: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    platform: {
+      type: String,
+      enum: DEVICE_PLATFORMS,
+      default: 'web',
+    },
+    deviceId: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    deviceName: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    updatedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
 
 const userSchema = new mongoose.Schema(
   {
@@ -68,12 +99,17 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    fcmTokens: {
+      type: [fcmTokenSubSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
     toJSON: {
       transform(_doc, ret) {
         delete ret.password;
+        delete ret.fcmTokens;
         delete ret.__v;
         return ret;
       },
@@ -81,12 +117,15 @@ const userSchema = new mongoose.Schema(
     toObject: {
       transform(_doc, ret) {
         delete ret.password;
+        delete ret.fcmTokens;
         delete ret.__v;
         return ret;
       },
     },
   }
 );
+
+userSchema.index({ 'fcmTokens.token': 1 });
 
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) {

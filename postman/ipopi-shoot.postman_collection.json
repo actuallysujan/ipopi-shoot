@@ -1,0 +1,643 @@
+{
+  "info": {
+    "_postman_id": "9f8d7c6b-5a4e-4d3c-8b2a-1f0e9d8c7b6a",
+    "name": "IPOPI Shoot Backend API",
+    "description": "Postman collection for IPOPI Shoot Backend API (Auth, Users, FCM Push Notifications, and Shoot Calendar/Planner).\n\nConfigured for https://ipopi-shoot.onrender.com (change `baseUrl` to `http://localhost:5000` for local dev):\n1. Run **Auth -> Login (Super Admin)** — JWT auto-saves to `{{token}}`.\n2. Run **Push Notifications -> Save FCM Token** to register your frontend device token.\n3. Run **Calendar & Planner -> Create Shoot Event** — `{{eventId}}` auto-saves for update/delete requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://ipopi-shoot.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "teamLeaderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "teamMemberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Login (Super Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.token) {",
+                  "        pm.collectionVariables.set('token', res.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ipopi.com\",\n  \"password\": \"Admin@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Team Leader)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.token) {",
+                  "        pm.collectionVariables.set('token', res.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"leader1@ipopi.com\",\n  \"password\": \"Leader@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Team Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.token) {",
+                  "        pm.collectionVariables.set('token', res.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member1@ipopi.com\",\n  \"password\": \"Member@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Users Management",
+      "item": [
+        {
+          "name": "Create Team Leader (Super Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.user && res.data.user._id) {",
+                  "        pm.collectionVariables.set('teamLeaderId', res.data.user._id);",
+                  "        pm.collectionVariables.set('targetUserId', res.data.user._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"leader1@ipopi.com\",\n  \"password\": \"Leader@123456\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/team-leaders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "team-leaders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Team Member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.user && res.data.user._id) {",
+                  "        pm.collectionVariables.set('teamMemberId', res.data.user._id);",
+                  "        pm.collectionVariables.set('targetUserId', res.data.user._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"member1@ipopi.com\",\n  \"password\": \"Member@123456\",\n  \"phone\": \"9123456780\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/team-members",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "team-members"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Team Member (Assigned to Team Leader ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.user && res.data.user._id) {",
+                  "        pm.collectionVariables.set('teamMemberId', res.data.user._id);",
+                  "        pm.collectionVariables.set('targetUserId', res.data.user._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"member2@ipopi.com\",\n  \"password\": \"Member@123456\",\n  \"phone\": \"9988776655\",\n  \"teamLeaderId\": \"{{teamLeaderId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/team-members",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "team-members"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users"],
+              "query": [
+                { "key": "role", "value": "team_member", "disabled": true },
+                { "key": "isActive", "value": "true", "disabled": true },
+                { "key": "teamLeaderId", "value": "{{teamLeaderId}}", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{targetUserId}}/deactivate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "{{targetUserId}}", "deactivate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate (Reactivate) User",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{targetUserId}}/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "{{targetUserId}}", "activate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{targetUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "{{targetUserId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Push Notifications (FCM)",
+      "item": [
+        {
+          "name": "Save FCM Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"sample_fcm_device_token_from_firebase_sdk_123456\",\n  \"platform\": \"web\",\n  \"deviceId\": \"chrome-win-01\",\n  \"deviceName\": \"Chrome on Windows\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/fcm-token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "fcm-token"]
+            },
+            "description": "Preserves/updates the frontend FCM token for the logged-in user (all 3 roles). Accepts `fcmToken` (or `token`), `platform` (`web` | `android` | `ios` | `other`), `deviceId`, and `deviceName`."
+          },
+          "response": []
+        },
+        {
+          "name": "List Registered Devices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "devices"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Test Push Notification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/test-push",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "test-push"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List My Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.notifications && res.data.notifications.length > 0) {",
+                  "        pm.collectionVariables.set('notificationId', res.data.notifications[0]._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications"],
+              "query": [
+                { "key": "unreadOnly", "value": "true", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "limit", "value": "30", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "{{notificationId}}", "read"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark All Notifications as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "read-all"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove FCM Token (Logout)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"sample_fcm_device_token_from_firebase_sdk_123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/fcm-token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "fcm-token"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Calendar & Planner",
+      "item": [
+        {
+          "name": "Create Shoot Event (Self / Default 1d + 1h Reminders)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.event && res.data.event._id) {",
+                  "        pm.collectionVariables.set('eventId', res.data.event._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Friday Outdoor Brand Shoot\",\n  \"description\": \"Bring Sony A7SIII, 24-70mm GM, gimbal, and portable LED lights.\",\n  \"eventType\": \"shoot\",\n  \"priority\": \"high\",\n  \"startAt\": \"2026-12-11T10:00:00+05:30\",\n  \"endAt\": \"2026-12-11T16:00:00+05:30\",\n  \"isAllDay\": false,\n  \"timezone\": \"Asia/Kolkata\",\n  \"location\": \"Cubbon Park, Bengaluru\",\n  \"color\": \"#E91E63\",\n  \"clientName\": \"Acme Fashion\",\n  \"clientPhone\": \"9876501234\",\n  \"reminders\": [1440, 60]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events"]
+            },
+            "description": "Logs a shoot/event. Works for all 3 roles. `reminders: [1440, 60]` sends push notifications 1 day before (1440 mins) and 1 hour before (60 mins)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Shoot Event (Assign to Team Member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.event && res.data.event._id) {",
+                  "        pm.collectionVariables.set('eventId', res.data.event._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Product Reel Shoot\",\n  \"description\": \"Studio setup - 3 reels\",\n  \"eventType\": \"shoot\",\n  \"priority\": \"urgent\",\n  \"startAt\": \"2026-12-12T11:00:00+05:30\",\n  \"endAt\": \"2026-12-12T15:00:00+05:30\",\n  \"location\": \"Studio B\",\n  \"color\": \"#4285F4\",\n  \"assignees\": [\"{{teamMemberId}}\"],\n  \"reminders\": [1440, 120, 30]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events"]
+            },
+            "description": "Used by Super Admin or Team Leader to schedule a shoot for `{{teamMemberId}}`. Triggers an instant assignment push alert plus scheduled reminders."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Calendar Events & Timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events?from=2026-12-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events"],
+              "query": [
+                { "key": "from", "value": "2026-12-01T00:00:00Z", "description": "Start of Month / Week / Day window" },
+                { "key": "to", "value": "2026-12-31T23:59:59Z", "description": "End of Month / Week / Day window" },
+                { "key": "eventType", "value": "shoot", "disabled": true },
+                { "key": "status", "value": "scheduled", "disabled": true },
+                { "key": "priority", "value": "high", "disabled": true },
+                { "key": "assigneeId", "value": "{{teamMemberId}}", "disabled": true },
+                { "key": "search", "value": "Brand", "disabled": true }
+              ]
+            },
+            "description": "Returns both `events` (sorted array for calendar grids) and `timeline` (grouped by `YYYY-MM-DD` for agenda/timeline views), scoped to the caller's role."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update / Reschedule Event",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Friday Outdoor Brand Shoot (Updated)\",\n  \"location\": \"Lalbagh Botanical Garden, Bengaluru\",\n  \"startAt\": \"2026-12-11T11:00:00+05:30\",\n  \"endAt\": \"2026-12-11T17:00:00+05:30\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Event Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}", "status"]
+            },
+            "description": "Allowed values: `scheduled`, `in_progress`, `completed`, `cancelled`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,19 @@
 const app = require('./app');
 const env = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
+const { initFirebase } = require('./config/firebase');
+const {
+  startReminderScheduler,
+  stopReminderScheduler,
+} = require('./services/reminder.scheduler');
 
 let server;
 
 const startServer = async () => {
   try {
     await connectDB();
+    initFirebase();
+    startReminderScheduler();
 
     server = app.listen(env.port, () => {
       console.log(
@@ -21,6 +28,7 @@ const startServer = async () => {
 
 const gracefulShutdown = async (signal) => {
   console.log(`\n[Server] ${signal} received. Shutting down gracefully...`);
+  stopReminderScheduler();
   if (server) {
     server.close(async () => {
       await disconnectDB();
