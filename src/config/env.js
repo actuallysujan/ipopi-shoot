@@ -35,6 +35,18 @@ const resolveJwtSecret = () => {
   return 'dev_fallback_secret_change_in_env';
 };
 
+// Normalize SUPABASE_URL to origin only (strips accidental `/rest/v1/` or trailing paths)
+const sanitizeSupabaseUrl = (rawUrl) => {
+  if (!rawUrl) return '';
+  let cleaned = rawUrl.trim().replace(/^["']|["']$/g, '');
+  if (!cleaned) return '';
+  try {
+    return new URL(cleaned).origin;
+  } catch (_err) {
+    return cleaned.replace(/\/+$/, '');
+  }
+};
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
@@ -70,8 +82,10 @@ const env = {
   },
   reminderPollIntervalMs: Number(process.env.REMINDER_POLL_INTERVAL_MS) || 60000,
   supabase: {
-    url: (process.env.SUPABASE_URL || '').trim(),
-    serviceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+    url: sanitizeSupabaseUrl(process.env.SUPABASE_URL),
+    serviceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '')
+      .trim()
+      .replace(/^["']|["']$/g, ''),
     expenseBucket: (process.env.SUPABASE_EXPENSE_BUCKET || 'expense-bills').trim(),
     bucketPublic: true,
     signedUrlExpiresIn: 3600,
