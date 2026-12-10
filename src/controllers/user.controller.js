@@ -2,7 +2,7 @@ const User = require('../models/User');
 const CalendarEvent = require('../models/CalendarEvent');
 const Notification = require('../models/Notification');
 const ApiError = require('../utils/ApiError');
-const { ROLES } = require('../constants/roles');
+const { ROLES, DESIGNATIONS } = require('../constants/roles');
 
 const ensureCanManageTarget = (actor, targetUser, actionLabel) => {
   if (actor._id.toString() === targetUser._id.toString()) {
@@ -29,8 +29,33 @@ const ensureCanManageTarget = (actor, targetUser, actionLabel) => {
   }
 };
 
+const createHr = async (req, res) => {
+  const { name, email, password, phone, designation } = req.body;
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new ApiError(409, 'A user with this email already exists.');
+  }
+
+  const hrUser = await User.create({
+    name,
+    email,
+    password,
+    phone: phone || null,
+    role: ROLES.HR,
+    designation: designation || DESIGNATIONS.HR,
+    createdBy: req.user._id,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: 'HR user created successfully',
+    data: { user: hrUser },
+  });
+};
+
 const createTeamLeader = async (req, res) => {
-  const { name, email, password, phone } = req.body;
+  const { name, email, password, phone, designation } = req.body;
 
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -43,6 +68,7 @@ const createTeamLeader = async (req, res) => {
     password,
     phone: phone || null,
     role: ROLES.TEAM_LEADER,
+    designation: designation || DESIGNATIONS.MANAGER,
     createdBy: req.user._id,
   });
 
@@ -54,7 +80,7 @@ const createTeamLeader = async (req, res) => {
 };
 
 const createTeamMember = async (req, res) => {
-  const { name, email, password, phone, teamLeaderId } = req.body;
+  const { name, email, password, phone, designation, teamLeaderId } = req.body;
 
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -74,10 +100,16 @@ const createTeamMember = async (req, res) => {
   } else if (teamLeaderId) {
     const leader = await User.findById(teamLeaderId);
     if (!leader || leader.role !== ROLES.TEAM_LEADER) {
-      throw new ApiError(400, 'Provided teamLeaderId does not belong to a valid Team Leader.');
+      throw new ApiError(
+        400,
+        'Provided teamLeaderId does not belong to a valid Team Leader.'
+      );
     }
     if (!leader.isActive) {
-      throw new ApiError(400, 'Cannot assign a Team Member to a deactivated Team Leader.');
+      throw new ApiError(
+        400,
+        'Cannot assign a Team Member to a deactivated Team Leader.'
+      );
     }
     resolvedTeamLeaderId = leader._id;
   }
@@ -88,6 +120,7 @@ const createTeamMember = async (req, res) => {
     password,
     phone: phone || null,
     role: ROLES.TEAM_MEMBER,
+    designation: designation || DESIGNATIONS.OTHER,
     teamLeader: resolvedTeamLeaderId,
     createdBy: req.user._id,
   });
@@ -96,6 +129,36 @@ const createTeamMember = async (req, res) => {
     success: true,
     message: 'Team Member created successfully',
     data: { user: teamMember },
+  });
+};
+
+const updateUserDesignation = async (req, res) => {
+  const targetUser = await User.findById(req.params.id);
+
+  if (!targetUser) {
+    throw new ApiError(404, 'User not found.');
+  }
+
+  if (req.user.role === ROLES.TEAM_LEADER) {
+    if (
+      targetUser.role !== ROLES.TEAM_MEMBER ||
+      (targetUser.teamLeader &&
+        targetUser.teamLeader.toString() !== req.user._id.toString())
+    ) {
+      throw new ApiError(
+        403,
+        'Team Leaders can only update designations for Team Members in their team.'
+      );
+    }
+  }
+
+  targetUser.designation = req.body.designation;
+  await targetUser.save();
+
+  res.status(200).json({
+    success: true,
+    message: 'User designation updated successfully',
+    data: { user: targetUser },
   });
 };
 
@@ -115,12 +178,16 @@ const listUsers = async (req, res) => {
     }
   }
 
+  if (query.designation) {
+    filter.designation = query.designation;
+  }
+
   if (query.isActive !== undefined) {
     filter.isActive = query.isActive === 'true';
   }
 
   const users = await User.find(filter)
-    .populate('teamLeader', 'name email phone role')
+    .populate('teamLeader', 'name email phone role designation')
     .sort({ createdAt: -1 });
 
   res.status(200).json({
@@ -217,8 +284,10 @@ const deleteUser = async (req, res) => {
 };
 
 module.exports = {
+  createHr,
   createTeamLeader,
   createTeamMember,
+  updateUserDesignation,
   listUsers,
   deactivateUser,
   activateUser,

@@ -48,10 +48,10 @@ const formatLeadLabel = (minutesBefore) => {
   return `in ${days} day${days === 1 ? '' : 's'}`;
 };
 
-const formatEventDateTime = (date, isAllDay = false, timezone = 'Asia/Kolkata') => {
+const formatEventDateTime = (date, isAllDay = false, timezone = env.defaultTimezone) => {
   try {
     return new Intl.DateTimeFormat('en-IN', {
-      timeZone: timezone || 'Asia/Kolkata',
+      timeZone: timezone || env.defaultTimezone,
       dateStyle: 'medium',
       ...(isAllDay ? {} : { timeStyle: 'short' }),
     }).format(new Date(date));

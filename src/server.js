@@ -11,6 +11,7 @@ let server;
 
 const startServer = async () => {
   try {
+    env.validateRequiredEnv();
     await connectDB();
     initFirebase();
     startReminderScheduler();

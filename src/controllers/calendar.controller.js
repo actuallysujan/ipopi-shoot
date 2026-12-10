@@ -1,5 +1,6 @@
 const CalendarEvent = require('../models/CalendarEvent');
 const User = require('../models/User');
+const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const { ROLES } = require('../constants/roles');
 const {
@@ -30,13 +31,13 @@ const resolveAndValidateAssignees = async (actor, rawAssignees) => {
       ? [...new Set(rawAssignees.map((id) => id.toString()))]
       : [actor._id.toString()];
 
-  if (actor.role === ROLES.TEAM_MEMBER) {
+  if (actor.role === ROLES.TEAM_MEMBER || actor.role === ROLES.HR) {
     const onlySelf =
       requestedIds.length === 1 && requestedIds[0] === actor._id.toString();
     if (!onlySelf) {
       throw new ApiError(
         403,
-        'Team Members can only log calendar events for themselves.'
+        'You can only log calendar events for yourself.'
       );
     }
     return [actor._id];
@@ -77,7 +78,7 @@ const resolveAndValidateAssignees = async (actor, rawAssignees) => {
 };
 
 const canViewEvent = async (actor, event) => {
-  if (actor.role === ROLES.SUPER_ADMIN) return true;
+  if (actor.role === ROLES.SUPER_ADMIN || actor.role === ROLES.HR) return true;
 
   const actorId = actor._id.toString();
   const createdById =
@@ -108,11 +109,11 @@ const ensureCanManageEvent = async (actor, event, actionLabel = 'modify') => {
     (a?._id || a).toString()
   );
 
-  if (actor.role === ROLES.TEAM_MEMBER) {
+  if (actor.role === ROLES.TEAM_MEMBER || actor.role === ROLES.HR) {
     if (createdById !== actorId) {
       throw new ApiError(
         403,
-        `Team Members can only ${actionLabel} events they created themselves.`
+        `You can only ${actionLabel} events you created yourself.`
       );
     }
     return;
@@ -132,10 +133,10 @@ const ensureCanManageEvent = async (actor, event, actionLabel = 'modify') => {
   }
 };
 
-const toDateKey = (date, timezone = 'Asia/Kolkata') => {
+const toDateKey = (date, timezone = env.defaultTimezone) => {
   try {
     return new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone || 'Asia/Kolkata',
+      timeZone: timezone || env.defaultTimezone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

@@ -85,7 +85,14 @@ const stringifyDataPayload = (obj = {}) => {
 
 const sendNotificationToUsers = async (
   userIds,
-  { title, body, type = 'event_reminder', eventId = null, data = {} }
+  {
+    title,
+    body,
+    type = 'event_reminder',
+    eventId = null,
+    expenseId = null,
+    data = {},
+  }
 ) => {
   const uniqueIds = [
     ...new Set(
@@ -114,6 +121,7 @@ const sendNotificationToUsers = async (
       body,
       type,
       event: eventId || null,
+      expense: expenseId || null,
       data,
       pushDelivered: false,
     }))
@@ -139,6 +147,7 @@ const sendNotificationToUsers = async (
   const stringData = stringifyDataPayload({
     type,
     ...(eventId ? { eventId: eventId.toString() } : {}),
+    ...(expenseId ? { expenseId: expenseId.toString() } : {}),
     ...data,
   });
 

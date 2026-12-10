@@ -1,15 +1,36 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Environment variables (ignore EVERY .env variant except .env.example)
 .env
-.env.local
-.env.*.local
+.env.*
+.env*
+!.env.example
 
-# Logs
+# Firebase / Cloud Service Account Keys & Certificates
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+google-services.json
+GoogleService-Info.plist
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Postman Environment exports (contain live tokens/passwords)
+*.postman_environment.json
+postman/*.local.json
+
+# Logs & Runtime
 logs/
 *.log
 npm-debug.log*
+pids/
+*.pid
+*.seed
 
 # OS / Editor
 .DS_Store

@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { ALL_ROLES } = require('../constants/roles');
+const { ALL_ROLES, ALL_DESIGNATIONS } = require('../constants/roles');
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 
@@ -24,7 +24,12 @@ const baseCreateUserBody = {
     .min(7, 'Phone number must be at least 7 characters')
     .max(20, 'Phone number cannot exceed 20 characters')
     .optional(),
+  designation: z.enum(ALL_DESIGNATIONS).optional(),
 };
+
+const createHrSchema = z.object({
+  body: z.object(baseCreateUserBody),
+});
 
 const createTeamLeaderSchema = z.object({
   body: z.object(baseCreateUserBody),
@@ -41,6 +46,17 @@ const createTeamMemberSchema = z.object({
   }),
 });
 
+const updateDesignationSchema = z.object({
+  params: z.object({
+    id: z.string().regex(objectIdRegex, 'Invalid user ID format'),
+  }),
+  body: z.object({
+    designation: z.enum(ALL_DESIGNATIONS, {
+      error: `designation must be one of: ${ALL_DESIGNATIONS.join(', ')}`,
+    }),
+  }),
+});
+
 const userIdParamSchema = z.object({
   params: z.object({
     id: z.string().regex(objectIdRegex, 'Invalid user ID format'),
@@ -50,14 +66,20 @@ const userIdParamSchema = z.object({
 const listUsersQuerySchema = z.object({
   query: z.object({
     role: z.enum(ALL_ROLES).optional(),
+    designation: z.enum(ALL_DESIGNATIONS).optional(),
     isActive: z.enum(['true', 'false']).optional(),
-    teamLeaderId: z.string().regex(objectIdRegex, 'Invalid teamLeaderId format').optional(),
+    teamLeaderId: z
+      .string()
+      .regex(objectIdRegex, 'Invalid teamLeaderId format')
+      .optional(),
   }),
 });
 
 module.exports = {
+  createHrSchema,
   createTeamLeaderSchema,
   createTeamMemberSchema,
+  updateDesignationSchema,
   userIdParamSchema,
   listUsersQuerySchema,
 };

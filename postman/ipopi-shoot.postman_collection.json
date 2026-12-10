@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "9f8d7c6b-5a4e-4d3c-8b2a-1f0e9d8c7b6a",
     "name": "IPOPI Shoot Backend API",
-    "description": "Postman collection for IPOPI Shoot Backend API (Auth, Users, FCM Push Notifications, and Shoot Calendar/Planner).\n\nConfigured for https://ipopi-shoot.onrender.com (change `baseUrl` to `http://localhost:5000` for local dev):\n1. Run **Auth -> Login (Super Admin)** — JWT auto-saves to `{{token}}`.\n2. Run **Push Notifications -> Save FCM Token** to register your frontend device token.\n3. Run **Calendar & Planner -> Create Shoot Event** — `{{eventId}}` auto-saves for update/delete requests.",
+    "description": "Postman collection for IPOPI Shoot Backend API (Auth, Users, FCM Push Notifications, and Shoot Calendar/Planner).\n\nSecurity Note: Set `baseUrl`, `adminEmail`, `adminPassword`, etc. in Postman's **Current Value** column (or a Postman Environment) so credentials stay local and are never committed to Git.\n1. Run **Auth -> Login (Super Admin)** — JWT auto-saves to `{{token}}`.\n2. Run **Push Notifications -> Save FCM Token** to register your frontend device token.\n3. Run **Calendar & Planner -> Create Shoot Event** — `{{eventId}}` auto-saves for update/delete requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -18,7 +18,47 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://ipopi-shoot.onrender.com",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hrEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hrPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "leaderEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "leaderPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "memberEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "memberPassword",
+      "value": "",
       "type": "string"
     },
     {
@@ -48,6 +88,16 @@
     },
     {
       "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hrUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expenseId",
       "value": "",
       "type": "string"
     }
@@ -99,7 +149,41 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@ipopi.com\",\n  \"password\": \"Admin@123456\"\n}"
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (HR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.token) {",
+                  "        pm.collectionVariables.set('token', res.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{hrEmail}}\",\n  \"password\": \"{{hrPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -133,7 +217,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"leader1@ipopi.com\",\n  \"password\": \"Leader@123456\"\n}"
+              "raw": "{\n  \"email\": \"{{leaderEmail}}\",\n  \"password\": \"{{leaderPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -167,7 +251,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"member1@ipopi.com\",\n  \"password\": \"Member@123456\"\n}"
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -196,6 +280,40 @@
       "name": "3. Users Management",
       "item": [
         {
+          "name": "Create HR User (Super Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.user && res.data.user._id) {",
+                  "        pm.collectionVariables.set('hrUserId', res.data.user._id);",
+                  "        pm.collectionVariables.set('targetUserId', res.data.user._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ananya Rao\",\n  \"email\": \"{{hrEmail}}\",\n  \"password\": \"{{hrPassword}}\",\n  \"phone\": \"9876500011\",\n  \"designation\": \"hr\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/hr",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "hr"]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Create Team Leader (Super Admin Only)",
           "event": [
             {
@@ -219,7 +337,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"leader1@ipopi.com\",\n  \"password\": \"Leader@123456\",\n  \"phone\": \"9876543210\"\n}"
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"{{leaderEmail}}\",\n  \"password\": \"{{leaderPassword}}\",\n  \"phone\": \"9876543210\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/team-leaders",
@@ -253,7 +371,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"member1@ipopi.com\",\n  \"password\": \"Member@123456\",\n  \"phone\": \"9123456780\"\n}"
+              "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9123456780\",\n  \"designation\": \"photographer\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/team-members",
@@ -287,7 +405,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"member2@ipopi.com\",\n  \"password\": \"Member@123456\",\n  \"phone\": \"9988776655\",\n  \"teamLeaderId\": \"{{teamLeaderId}}\"\n}"
+              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"member2@example.com\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9988776655\",\n  \"designation\": \"model\",\n  \"teamLeaderId\": \"{{teamLeaderId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/team-members",
@@ -308,10 +426,29 @@
               "path": ["api", "v1", "users"],
               "query": [
                 { "key": "role", "value": "team_member", "disabled": true },
+                { "key": "designation", "value": "photographer", "disabled": true },
                 { "key": "isActive", "value": "true", "disabled": true },
                 { "key": "teamLeaderId", "value": "{{teamLeaderId}}", "disabled": true }
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Designation (Photographer / Model / etc.)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"photographer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{targetUserId}}/designation",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "{{targetUserId}}", "designation"]
+            },
+            "description": "Allowed designations: `photographer`, `model`, `videographer`, `editor`, `stylist`, `makeup_artist`, `assistant`, `hr`, `manager`, `other`."
           },
           "response": []
         },
@@ -633,6 +770,247 @@
               "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "calendar", "events", "{{eventId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Expenses & HR Approvals",
+      "item": [
+        {
+          "name": "Submit Expense with Bill Photograph (Form-Data)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data.expense && res.data.expense._id) {",
+                  "        pm.collectionVariables.set('expenseId', res.data.expense._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "bills",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select 1 to 5 complete bill photograph(s) (JPEG, PNG, WEBP, HEIC, or PDF)"
+                },
+                {
+                  "key": "title",
+                  "value": "Cab & Equipment Transport to Outdoor Shoot",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "1450",
+                  "type": "text"
+                },
+                {
+                  "key": "currency",
+                  "value": "INR",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "travel",
+                  "description": "travel | food | accommodation | equipment | props | wardrobe | makeup | studio | other",
+                  "type": "text"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-12-10",
+                  "description": "YYYY-MM-DD (or send ISO `expenseDate`)",
+                  "type": "text"
+                },
+                {
+                  "key": "time",
+                  "value": "14:30",
+                  "description": "HH:MM (24-hour)",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Uber XL from studio to Cubbon Park shoot location with lighting bags.",
+                  "type": "text"
+                },
+                {
+                  "key": "shootEventId",
+                  "value": "{{eventId}}",
+                  "description": "Optional Calendar Shoot ID",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses"]
+            },
+            "description": "Uploads bill photograph(s) to Supabase Storage, logs the expense with exact date & time and user designation (e.g. photographer/model), and notifies HR."
+          },
+          "response": []
+        },
+        {
+          "name": "List Expenses (HR / Super Admin / Scoped)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses"],
+              "query": [
+                { "key": "status", "value": "pending", "description": "pending | approved | rejected", "disabled": true },
+                { "key": "designation", "value": "photographer", "description": "photographer | model | videographer | editor | stylist | makeup_artist", "disabled": true },
+                { "key": "category", "value": "travel", "disabled": true },
+                { "key": "userId", "value": "{{teamMemberId}}", "disabled": true },
+                { "key": "shootEventId", "value": "{{eventId}}", "disabled": true },
+                { "key": "from", "value": "2026-12-01T00:00:00Z", "disabled": true },
+                { "key": "to", "value": "2026-12-31T23:59:59Z", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Expense Tracker Summary (By Photographer / Model / User)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "summary"],
+              "query": [
+                { "key": "designation", "value": "photographer", "disabled": true },
+                { "key": "from", "value": "2026-12-01T00:00:00Z", "disabled": true },
+                { "key": "to", "value": "2026-12-31T23:59:59Z", "disabled": true }
+              ]
+            },
+            "description": "Returns overall totals, per-user breakdown (`byUser`), per-designation breakdown (`byDesignation`: photographer, model, etc.), and per-category breakdown (`byCategory`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Specific User Expense Ledger (Photographer / Model)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/users/{{targetUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "users", "{{targetUserId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Expense Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/{{expenseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "{{expenseId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "HR: Approve Expense",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Verified bill receipt. Approved for reimbursement.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "{{expenseId}}", "approve"]
+            },
+            "description": "Accessible only by `hr` and `super_admin`. Marks the expense `approved`, timestamps `reviewedAt`, and sends a push notification to the submitter."
+          },
+          "response": []
+        },
+        {
+          "name": "HR: Reject Expense",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Bill photograph is cropped — please upload the complete receipt showing date and total.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/{{expenseId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "{{expenseId}}", "reject"]
+            },
+            "description": "Accessible only by `hr` and `super_admin`. Marks the expense `rejected` with reason and notifies the submitter."
+          },
+          "response": []
+        },
+        {
+          "name": "Edit / Resubmit Expense",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "bills",
+                  "type": "file",
+                  "src": [],
+                  "description": "Optional replacement or additional bill photograph(s)"
+                },
+                {
+                  "key": "amount",
+                  "value": "1450",
+                  "type": "text"
+                },
+                {
+                  "key": "replaceBills",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/{{expenseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "{{expenseId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Expense",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/expenses/{{expenseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "expenses", "{{expenseId}}"]
             }
           },
           "response": []

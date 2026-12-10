@@ -4,8 +4,10 @@ const { authenticate, authorize } = require('../middlewares/auth.middleware');
 const validate = require('../middlewares/validate.middleware');
 const { ROLES } = require('../constants/roles');
 const {
+  createHrSchema,
   createTeamLeaderSchema,
   createTeamMemberSchema,
+  updateDesignationSchema,
   userIdParamSchema,
   listUsersQuerySchema,
 } = require('../validators/user.validator');
@@ -15,12 +17,20 @@ const router = express.Router();
 // All user management routes require authentication
 router.use(authenticate);
 
-// List users (Super Admin sees all; Team Leader sees their Team Members)
+// List users (Super Admin & HR see all; Team Leader sees their Team Members)
 router.get(
   '/',
-  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
+  authorize(ROLES.SUPER_ADMIN, ROLES.HR, ROLES.TEAM_LEADER),
   validate(listUsersQuerySchema),
   userController.listUsers
+);
+
+// Create HR user (Super Admin only)
+router.post(
+  '/hr',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(createHrSchema),
+  userController.createHr
 );
 
 // Create Team Leader (Super Admin only)
@@ -37,6 +47,14 @@ router.post(
   authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
   validate(createTeamMemberSchema),
   userController.createTeamMember
+);
+
+// Update user designation (e.g. photographer, model, videographer, editor, stylist)
+router.patch(
+  '/:id/designation',
+  authorize(ROLES.SUPER_ADMIN, ROLES.HR, ROLES.TEAM_LEADER),
+  validate(updateDesignationSchema),
+  userController.updateUserDesignation
 );
 
 // Deactivate user (Super Admin manages anyone; Team Leader manages Team Members)

@@ -31,13 +31,13 @@ if (env.nodeEnv !== 'test') {
 }
 
 // Body parsers
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: env.bodyLimit }));
+app.use(express.urlencoded({ extended: true, limit: env.bodyLimit }));
 
 // Global rate limiter
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
+  windowMs: env.apiRateLimitWindowMs,
+  max: env.apiRateLimitMax,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

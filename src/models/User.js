@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ALL_ROLES, ROLES } = require('../constants/roles');
+const env = require('../config/env');
+const {
+  ALL_ROLES,
+  ROLES,
+  ALL_DESIGNATIONS,
+  DESIGNATIONS,
+} = require('../constants/roles');
 const { DEVICE_PLATFORMS } = require('../constants/calendar');
 
 const fcmTokenSubSchema = new mongoose.Schema(
@@ -70,6 +76,15 @@ const userSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    designation: {
+      type: String,
+      enum: {
+        values: ALL_DESIGNATIONS,
+        message: '{VALUE} is not a valid designation',
+      },
+      default: DESIGNATIONS.OTHER,
+      index: true,
+    },
     teamLeader: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -131,7 +146,7 @@ userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;
   }
-  const salt = await bcrypt.genSalt(12);
+  const salt = await bcrypt.genSalt(env.bcryptSaltRounds);
   this.password = await bcrypt.hash(this.password, salt);
 });
 

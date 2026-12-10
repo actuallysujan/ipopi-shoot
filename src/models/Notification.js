@@ -5,6 +5,9 @@ const NOTIFICATION_TYPES = [
   'event_updated',
   'event_cancelled',
   'event_reminder',
+  'expense_submitted',
+  'expense_approved',
+  'expense_rejected',
   'test',
 ];
 
@@ -34,6 +37,11 @@ const notificationSchema = new mongoose.Schema(
     event: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'CalendarEvent',
+      default: null,
+    },
+    expense: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Expense',
       default: null,
     },
     data: {

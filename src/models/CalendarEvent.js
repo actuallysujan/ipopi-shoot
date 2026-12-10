@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const env = require('../config/env');
 const {
   ALL_EVENT_TYPES,
   EVENT_TYPES,
@@ -79,7 +80,7 @@ const calendarEventSchema = new mongoose.Schema(
     timezone: {
       type: String,
       trim: true,
-      default: 'Asia/Kolkata',
+      default: () => env.defaultTimezone,
     },
     location: {
       type: String,

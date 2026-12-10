@@ -87,6 +87,7 @@ const listMyNotifications = async (req, res) => {
   const [notifications, total, unreadCount] = await Promise.all([
     Notification.find(filter)
       .populate('event', 'title eventType startAt endAt location status color')
+      .populate('expense', 'title amount currency status category expenseDate')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),

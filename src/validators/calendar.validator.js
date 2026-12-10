@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const env = require('../config/env');
 const {
   ALL_EVENT_TYPES,
   ALL_EVENT_STATUSES,
@@ -40,7 +41,7 @@ const createEventSchema = z.object({
       startAt: isoDateField('startAt'),
       endAt: isoDateField('endAt').optional(),
       isAllDay: z.boolean().optional().default(false),
-      timezone: z.string().trim().max(100).optional().default('Asia/Kolkata'),
+      timezone: z.string().trim().max(100).optional().default(env.defaultTimezone),
       location: z.string().trim().max(500).nullable().optional(),
       color: z
         .string()
