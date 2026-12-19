@@ -1,6 +1,9 @@
 const { z } = require('zod');
 const env = require('../config/env');
-const { ALL_DESIGNATIONS } = require('../constants/roles');
+const {
+  ALL_DESIGNATIONS,
+  normalizeDesignation,
+} = require('../constants/roles');
 const {
   ALL_EXPENSE_CATEGORIES,
   ALL_EXPENSE_STATUSES,
@@ -9,6 +12,13 @@ const {
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 const dateOnlyRegex = /^\d{4}-\d{2}-\d{2}$/;
 const timeOnlyRegex = /^\d{2}:\d{2}(:\d{2})?$/;
+
+const designationField = z.preprocess(
+  normalizeDesignation,
+  z.enum(ALL_DESIGNATIONS, {
+    error: `designation must be one of: ${ALL_DESIGNATIONS.join(', ')}`,
+  })
+);
 
 const createExpenseSchema = z.object({
   body: z.object({
@@ -58,7 +68,7 @@ const createExpenseSchema = z.object({
       .trim()
       .regex(objectIdRegex, 'Invalid shootEventId format')
       .optional(),
-    designation: z.enum(ALL_DESIGNATIONS).optional(),
+    designation: designationField.optional(),
   }),
 });
 
@@ -159,7 +169,7 @@ const listExpensesQuerySchema = z.object({
   query: z.object({
     status: z.enum(ALL_EXPENSE_STATUSES).optional(),
     category: z.enum(ALL_EXPENSE_CATEGORIES).optional(),
-    designation: z.enum(ALL_DESIGNATIONS).optional(),
+    designation: designationField.optional(),
     userId: z.string().regex(objectIdRegex, 'Invalid userId format').optional(),
     shootEventId: z
       .string()

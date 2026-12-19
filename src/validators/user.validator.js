@@ -1,7 +1,18 @@
 const { z } = require('zod');
-const { ALL_ROLES, ALL_DESIGNATIONS } = require('../constants/roles');
+const {
+  ALL_ROLES,
+  ALL_DESIGNATIONS,
+  normalizeDesignation,
+} = require('../constants/roles');
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+
+const designationField = z.preprocess(
+  normalizeDesignation,
+  z.enum(ALL_DESIGNATIONS, {
+    error: `designation must be one of: ${ALL_DESIGNATIONS.join(', ')}`,
+  })
+);
 
 const baseCreateUserBody = {
   name: z
@@ -24,7 +35,7 @@ const baseCreateUserBody = {
     .min(7, 'Phone number must be at least 7 characters')
     .max(20, 'Phone number cannot exceed 20 characters')
     .optional(),
-  designation: z.enum(ALL_DESIGNATIONS).optional(),
+  designation: designationField.optional(),
 };
 
 const createHrSchema = z.object({
@@ -51,9 +62,7 @@ const updateDesignationSchema = z.object({
     id: z.string().regex(objectIdRegex, 'Invalid user ID format'),
   }),
   body: z.object({
-    designation: z.enum(ALL_DESIGNATIONS, {
-      error: `designation must be one of: ${ALL_DESIGNATIONS.join(', ')}`,
-    }),
+    designation: designationField,
   }),
 });
 
@@ -66,7 +75,7 @@ const userIdParamSchema = z.object({
 const listUsersQuerySchema = z.object({
   query: z.object({
     role: z.enum(ALL_ROLES).optional(),
-    designation: z.enum(ALL_DESIGNATIONS).optional(),
+    designation: designationField.optional(),
     isActive: z.enum(['true', 'false']).optional(),
     teamLeaderId: z
       .string()

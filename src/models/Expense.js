@@ -88,7 +88,7 @@ const expenseSchema = new mongoose.Schema(
     userDesignation: {
       type: String,
       enum: ALL_DESIGNATIONS,
-      default: DESIGNATIONS.OTHER,
+      default: DESIGNATIONS.CREW,
       index: true,
     },
     title: {

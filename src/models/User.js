@@ -82,7 +82,7 @@ const userSchema = new mongoose.Schema(
         values: ALL_DESIGNATIONS,
         message: '{VALUE} is not a valid designation',
       },
-      default: DESIGNATIONS.OTHER,
+      default: null,
       index: true,
     },
     teamLeader: {

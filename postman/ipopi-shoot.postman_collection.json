@@ -303,7 +303,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ananya Rao\",\n  \"email\": \"{{hrEmail}}\",\n  \"password\": \"{{hrPassword}}\",\n  \"phone\": \"9876500011\",\n  \"designation\": \"hr\"\n}"
+              "raw": "{\n  \"name\": \"Ananya Rao\",\n  \"email\": \"{{hrEmail}}\",\n  \"password\": \"{{hrPassword}}\",\n  \"phone\": \"9876500011\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/hr",
@@ -371,7 +371,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9123456780\",\n  \"designation\": \"photographer\"\n}"
+              "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9123456780\",\n  \"designation\": \"photographer_videographer\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/team-members",
@@ -405,7 +405,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"member2@example.com\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9988776655\",\n  \"designation\": \"model\",\n  \"teamLeaderId\": \"{{teamLeaderId}}\"\n}"
+              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"member2@example.com\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"9988776655\",\n  \"designation\": \"models\",\n  \"teamLeaderId\": \"{{teamLeaderId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/team-members",
@@ -441,14 +441,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"designation\": \"photographer\"\n}"
+              "raw": "{\n  \"designation\": \"photographer_videographer\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/{{targetUserId}}/designation",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "users", "{{targetUserId}}", "designation"]
             },
-            "description": "Allowed designations: `photographer`, `model`, `videographer`, `editor`, `stylist`, `makeup_artist`, `assistant`, `hr`, `manager`, `other`."
+            "description": "Allowed designations: `photographer_videographer` (or `Photographer/Videographer`), `models`, `editor`, `assistant`, `crew`."
           },
           "response": []
         },
@@ -876,7 +876,7 @@
               "path": ["api", "v1", "expenses"],
               "query": [
                 { "key": "status", "value": "pending", "description": "pending | approved | rejected", "disabled": true },
-                { "key": "designation", "value": "photographer", "description": "photographer | model | videographer | editor | stylist | makeup_artist", "disabled": true },
+                { "key": "designation", "value": "photographer_videographer", "description": "photographer_videographer | models | editor | assistant | crew", "disabled": true },
                 { "key": "category", "value": "travel", "disabled": true },
                 { "key": "userId", "value": "{{teamMemberId}}", "disabled": true },
                 { "key": "shootEventId", "value": "{{eventId}}", "disabled": true },

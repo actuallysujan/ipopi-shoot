@@ -43,7 +43,7 @@ const createHr = async (req, res) => {
     password,
     phone: phone || null,
     role: ROLES.HR,
-    designation: designation || DESIGNATIONS.HR,
+    designation: designation || null,
     createdBy: req.user._id,
   });
 
@@ -68,7 +68,7 @@ const createTeamLeader = async (req, res) => {
     password,
     phone: phone || null,
     role: ROLES.TEAM_LEADER,
-    designation: designation || DESIGNATIONS.MANAGER,
+    designation: designation || null,
     createdBy: req.user._id,
   });
 
@@ -120,7 +120,7 @@ const createTeamMember = async (req, res) => {
     password,
     phone: phone || null,
     role: ROLES.TEAM_MEMBER,
-    designation: designation || DESIGNATIONS.OTHER,
+    designation: designation || DESIGNATIONS.CREW,
     teamLeader: resolvedTeamLeaderId,
     createdBy: req.user._id,
   });

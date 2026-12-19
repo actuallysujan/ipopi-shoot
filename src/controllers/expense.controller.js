@@ -167,7 +167,7 @@ const createExpense = async (req, res) => {
     expense = await Expense.create({
       user: req.user._id,
       userDesignation:
-        designation || req.user.designation || DESIGNATIONS.OTHER,
+        designation || req.user.designation || DESIGNATIONS.CREW,
       title,
       description: description || '',
       category,
