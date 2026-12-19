@@ -7,7 +7,73 @@ const {
   EVENT_STATUSES,
   ALL_EVENT_PRIORITIES,
   EVENT_PRIORITIES,
+  ALL_USER_PRESENCE_STATUSES,
+  USER_PRESENCE_STATUSES,
 } = require('../constants/calendar');
+
+const sitePhotoSubSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true },
+    storagePath: { type: String, required: true },
+    fileName: { type: String, required: true },
+    mimeType: { type: String, required: true },
+    sizeBytes: { type: Number, required: true },
+    uploadedAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
+
+const siteCheckInSubSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    locationName: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 500,
+    },
+    latitude: {
+      type: Number,
+      min: -90,
+      max: 90,
+      default: null,
+    },
+    longitude: {
+      type: Number,
+      min: -180,
+      max: 180,
+      default: null,
+    },
+    mapsUrl: {
+      type: String,
+      default: null,
+    },
+    status: {
+      type: String,
+      enum: ALL_USER_PRESENCE_STATUSES,
+      default: USER_PRESENCE_STATUSES.ON_SITE,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: '',
+    },
+    photos: {
+      type: [sitePhotoSubSchema],
+      default: [],
+    },
+    checkedInAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: true }
+);
 
 const reminderSubSchema = new mongoose.Schema(
   {
@@ -119,6 +185,10 @@ const calendarEventSchema = new mongoose.Schema(
     ],
     reminders: {
       type: [reminderSubSchema],
+      default: [],
+    },
+    siteCheckIns: {
+      type: [siteCheckInSubSchema],
       default: [],
     },
   },

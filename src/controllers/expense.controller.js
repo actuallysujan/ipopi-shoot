@@ -32,7 +32,7 @@ const resolveExpenseDate = ({ expenseDate, date, time }) => {
 const getTeamLeaderAllowedUserIds = async (leaderId) => {
   const members = await User.find({
     role: ROLES.TEAM_MEMBER,
-    teamLeader: leaderId,
+    $or: [{ createdBy: leaderId }, { teamLeader: leaderId }],
   }).select('_id');
   return [leaderId.toString(), ...members.map((m) => m._id.toString())];
 };

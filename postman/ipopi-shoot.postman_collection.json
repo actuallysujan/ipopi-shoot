@@ -435,6 +435,43 @@
           "response": []
         },
         {
+          "name": "Track User Locations & Status (HR / Team Leader / Super-Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "locations"],
+              "query": [
+                { "key": "presenceStatus", "value": "on_site", "description": "available | en_route | on_site | on_break | completed | off_duty", "disabled": true },
+                { "key": "designation", "value": "photographer_videographer", "disabled": true },
+                { "key": "shootEventId", "value": "{{eventId}}", "disabled": true }
+              ]
+            },
+            "description": "Super-Admin & HR see all users' locations, status, and site photos; Team Leader sees only the users they added."
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Location & Status (User / Super-Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locationName\": \"Cubbon Park East Gate, Bengaluru\",\n  \"latitude\": 12.9763,\n  \"longitude\": 77.5929,\n  \"status\": \"en_route\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/location",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me", "location"]
+            },
+            "description": "Updates the logged-in user's live GPS location and presence status (`available`, `en_route`, `on_site`, `on_break`, `completed`, `off_duty`). Also accepts `multipart/form-data` with an optional `sitePhoto`."
+          },
+          "response": []
+        },
+        {
           "name": "Update User Designation (Photographer / Model / etc.)",
           "request": {
             "method": "PATCH",
@@ -722,6 +759,70 @@
               "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "calendar", "events", "{{eventId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Shoot Location & Site Confirmation Photo (User / Super-Admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "sitePhoto",
+                  "type": "file",
+                  "src": [],
+                  "description": "Required photograph of the shoot site confirming arrival on location"
+                },
+                {
+                  "key": "locationName",
+                  "value": "Cubbon Park Bamboo Grove, Bengaluru",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "12.9763",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "77.5929",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "on_site",
+                  "description": "on_site | en_route | completed",
+                  "type": "text"
+                },
+                {
+                  "key": "notes",
+                  "value": "Arrived at shoot site and setting up equipment.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}", "check-in"]
+            },
+            "description": "Used by assigned User (`team_member`) or `super_admin` to add the shoot location, GPS coordinates, and site confirmation photograph."
+          },
+          "response": []
+        },
+        {
+          "name": "View Shoot Site Check-Ins & Photos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/calendar/events/{{eventId}}/check-ins",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "calendar", "events", "{{eventId}}", "check-ins"]
             }
           },
           "response": []

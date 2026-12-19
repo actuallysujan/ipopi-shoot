@@ -4,6 +4,7 @@ const {
   ALL_EVENT_TYPES,
   ALL_EVENT_STATUSES,
   ALL_EVENT_PRIORITIES,
+  ALL_USER_PRESENCE_STATUSES,
 } = require('../constants/calendar');
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
@@ -136,10 +137,35 @@ const listEventsQuerySchema = z.object({
   }),
 });
 
+const siteCheckInSchema = z.object({
+  params: z.object({
+    id: z.string().regex(objectIdRegex, 'Invalid event ID format'),
+  }),
+  body: z
+    .object({
+      locationName: z.string().trim().min(1).max(500).optional(),
+      location: z.string().trim().min(1).max(500).optional(),
+      address: z.string().trim().min(1).max(500).optional(),
+      latitude: z.coerce.number().min(-90).max(90).optional(),
+      longitude: z.coerce.number().min(-180).max(180).optional(),
+      status: z.enum(ALL_USER_PRESENCE_STATUSES).optional().default('on_site'),
+      notes: z.string().trim().max(1000).optional().default(''),
+    })
+    .refine(
+      (data) => Boolean(data.locationName || data.location || data.address),
+      {
+        message:
+          'Shoot site location is required (send `locationName`, `location`, or `address`).',
+        path: ['locationName'],
+      }
+    ),
+});
+
 module.exports = {
   createEventSchema,
   updateEventSchema,
   updateEventStatusSchema,
+  siteCheckInSchema,
   eventIdParamSchema,
   listEventsQuerySchema,
 };

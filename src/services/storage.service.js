@@ -16,7 +16,14 @@ const MIME_EXTENSION_FALLBACK = {
   'application/pdf': '.pdf',
 };
 
-const ensureExpenseBucket = async (supabase) => {
+const formatSupabaseNetworkError = (errMessage = '') => {
+  if (/fetch failed|ENOTFOUND/i.test(errMessage)) {
+    return `${errMessage} (Supabase host unreachable — if using Supabase Free Tier, open Supabase Dashboard and click "Restore project" if it paused due to inactivity).`;
+  }
+  return errMessage;
+};
+
+const ensureStorageBucket = async (supabase) => {
   if (bucketVerified) return;
 
   const bucketName = env.supabase.expenseBucket;
@@ -33,8 +40,10 @@ const ensureExpenseBucket = async (supabase) => {
 
     if (createErr && !/already exists/i.test(createErr.message || '')) {
       throw new ApiError(
-        500,
-        `Failed to initialize Supabase bucket "${bucketName}": ${createErr.message}`
+        502,
+        `Failed to initialize Supabase bucket "${bucketName}": ${formatSupabaseNetworkError(
+          createErr.message
+        )}`
       );
     }
   }
@@ -42,16 +51,16 @@ const ensureExpenseBucket = async (supabase) => {
   bucketVerified = true;
 };
 
-const uploadBillFiles = async (files, userId) => {
+const uploadFilesToFolder = async (files, folderPath, label = 'file') => {
   if (!Array.isArray(files) || files.length === 0) {
     return [];
   }
 
   const supabase = getSupabaseClient();
   const bucketName = env.supabase.expenseBucket;
-  await ensureExpenseBucket(supabase);
+  await ensureStorageBucket(supabase);
 
-  const uploadedBills = [];
+  const uploadedItems = [];
 
   try {
     for (const file of files) {
@@ -61,7 +70,7 @@ const uploadBillFiles = async (files, userId) => {
         .replace(/[^a-z0-9.]/g, '');
       const ext = origExt || MIME_EXTENSION_FALLBACK[file.mimetype] || '.jpg';
       const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-      const storagePath = `bills/${userId}/${uniqueName}`;
+      const storagePath = `${folderPath}/${uniqueName}`;
 
       const { error: uploadError } = await supabase.storage
         .from(bucketName)
@@ -73,7 +82,7 @@ const uploadBillFiles = async (files, userId) => {
       if (uploadError) {
         throw new ApiError(
           502,
-          `Failed to upload bill "${file.originalname}" to Supabase: ${uploadError.message}`
+          `Failed to upload ${label} "${file.originalname}" to Supabase: ${uploadError.message}`
         );
       }
 
@@ -88,12 +97,12 @@ const uploadBillFiles = async (files, userId) => {
           .from(bucketName)
           .createSignedUrl(storagePath, env.supabase.signedUrlExpiresIn);
         if (signErr) {
-          throw new ApiError(502, `Failed to sign bill URL: ${signErr.message}`);
+          throw new ApiError(502, `Failed to sign ${label} URL: ${signErr.message}`);
         }
         fileUrl = signedData?.signedUrl || '';
       }
 
-      uploadedBills.push({
+      uploadedItems.push({
         url: fileUrl,
         storagePath,
         fileName: file.originalname || uniqueName,
@@ -103,17 +112,24 @@ const uploadBillFiles = async (files, userId) => {
       });
     }
 
-    return uploadedBills;
+    return uploadedItems;
   } catch (err) {
-    // Roll back any files uploaded before the failure
-    if (uploadedBills.length > 0) {
-      await deleteBillFiles(uploadedBills.map((b) => b.storagePath));
+    if (uploadedItems.length > 0) {
+      await deleteStorageFiles(uploadedItems.map((b) => b.storagePath));
     }
     throw err;
   }
 };
 
-const deleteBillFiles = async (storagePaths = []) => {
+const uploadBillFiles = async (files, userId) => {
+  return uploadFilesToFolder(files, `bills/${userId}`, 'bill');
+};
+
+const uploadSitePhotoFiles = async (files, userId) => {
+  return uploadFilesToFolder(files, `site-checkins/${userId}`, 'site photo');
+};
+
+const deleteStorageFiles = async (storagePaths = []) => {
   const validPaths = (storagePaths || []).filter(Boolean);
   if (validPaths.length === 0 || !isSupabaseConfigured()) {
     return;
@@ -123,11 +139,13 @@ const deleteBillFiles = async (storagePaths = []) => {
     const supabase = getSupabaseClient();
     await supabase.storage.from(env.supabase.expenseBucket).remove(validPaths);
   } catch (err) {
-    console.error('[Supabase] Failed to delete bill files:', err.message);
+    console.error('[Supabase] Failed to delete storage files:', err.message);
   }
 };
 
 module.exports = {
   uploadBillFiles,
-  deleteBillFiles,
+  uploadSitePhotoFiles,
+  deleteBillFiles: deleteStorageFiles,
+  deleteStorageFiles,
 };

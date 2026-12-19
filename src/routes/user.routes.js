@@ -1,6 +1,7 @@
 const express = require('express');
 const userController = require('../controllers/user.controller');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
+const { uploadSitePhotos } = require('../middlewares/upload.middleware');
 const validate = require('../middlewares/validate.middleware');
 const { ROLES } = require('../constants/roles');
 const {
@@ -8,6 +9,8 @@ const {
   createTeamLeaderSchema,
   createTeamMemberSchema,
   updateDesignationSchema,
+  updateMyLocationSchema,
+  trackLocationsQuerySchema,
   userIdParamSchema,
   listUsersQuerySchema,
 } = require('../validators/user.validator');
@@ -17,7 +20,24 @@ const router = express.Router();
 // All user management routes require authentication
 router.use(authenticate);
 
-// List users (Super Admin & HR see all; Team Leader sees their Team Members)
+// Track user locations & live status (Super-Admin & HR see all; Team Leader sees users they added)
+router.get(
+  '/locations',
+  authorize(ROLES.SUPER_ADMIN, ROLES.HR, ROLES.TEAM_LEADER),
+  validate(trackLocationsQuerySchema),
+  userController.trackUserLocations
+);
+
+// User / Super-Admin: Update own current location, status, and optional site photo
+router.patch(
+  '/me/location',
+  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_MEMBER),
+  uploadSitePhotos,
+  validate(updateMyLocationSchema),
+  userController.updateMyLocationAndStatus
+);
+
+// List users / team data (Super-Admin & HR see all; Team Leader sees only users they added)
 router.get(
   '/',
   authorize(ROLES.SUPER_ADMIN, ROLES.HR, ROLES.TEAM_LEADER),
@@ -25,7 +45,7 @@ router.get(
   userController.listUsers
 );
 
-// Create HR user (Super Admin only)
+// Create HR user (Super-Admin only)
 router.post(
   '/hr',
   authorize(ROLES.SUPER_ADMIN),
@@ -33,7 +53,7 @@ router.post(
   userController.createHr
 );
 
-// Create Team Leader (Super Admin only)
+// Create Team Leader (Super-Admin only)
 router.post(
   '/team-leaders',
   authorize(ROLES.SUPER_ADMIN),
@@ -41,7 +61,7 @@ router.post(
   userController.createTeamLeader
 );
 
-// Create Team Member (Super Admin or Team Leader)
+// Add User / Team Member (Super-Admin or Team Leader)
 router.post(
   '/team-members',
   authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
@@ -49,7 +69,7 @@ router.post(
   userController.createTeamMember
 );
 
-// Update user designation (e.g. photographer, model, videographer, editor, stylist)
+// Update user designation (Super-Admin, HR, or Team Leader for users they added)
 router.patch(
   '/:id/designation',
   authorize(ROLES.SUPER_ADMIN, ROLES.HR, ROLES.TEAM_LEADER),
@@ -57,26 +77,26 @@ router.patch(
   userController.updateUserDesignation
 );
 
-// Deactivate user (Super Admin manages anyone; Team Leader manages Team Members)
+// Deactivate user (Super-Admin ONLY — Team Leader cannot deactivate)
 router.patch(
   '/:id/deactivate',
-  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
+  authorize(ROLES.SUPER_ADMIN),
   validate(userIdParamSchema),
   userController.deactivateUser
 );
 
-// Reactivate user (Super Admin manages anyone; Team Leader manages Team Members)
+// Reactivate user (Super-Admin ONLY)
 router.patch(
   '/:id/activate',
-  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
+  authorize(ROLES.SUPER_ADMIN),
   validate(userIdParamSchema),
   userController.activateUser
 );
 
-// Permanently delete user (Super Admin manages anyone; Team Leader manages Team Members)
+// Permanently delete user (Super-Admin ONLY — Team Leader cannot delete)
 router.delete(
   '/:id',
-  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER),
+  authorize(ROLES.SUPER_ADMIN),
   validate(userIdParamSchema),
   userController.deleteUser
 );

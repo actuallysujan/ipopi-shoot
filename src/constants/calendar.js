@@ -28,6 +28,19 @@ const EVENT_PRIORITIES = Object.freeze({
 
 const ALL_EVENT_PRIORITIES = Object.freeze(Object.values(EVENT_PRIORITIES));
 
+const USER_PRESENCE_STATUSES = Object.freeze({
+  AVAILABLE: 'available',
+  EN_ROUTE: 'en_route',
+  ON_SITE: 'on_site',
+  ON_BREAK: 'on_break',
+  COMPLETED: 'completed',
+  OFF_DUTY: 'off_duty',
+});
+
+const ALL_USER_PRESENCE_STATUSES = Object.freeze(
+  Object.values(USER_PRESENCE_STATUSES)
+);
+
 const DEVICE_PLATFORMS = Object.freeze(['web', 'android', 'ios', 'other']);
 
 // Default reminders: 1440 mins (1 day before) and 60 mins (1 hour before)
@@ -40,6 +53,8 @@ module.exports = {
   ALL_EVENT_STATUSES,
   EVENT_PRIORITIES,
   ALL_EVENT_PRIORITIES,
+  USER_PRESENCE_STATUSES,
+  ALL_USER_PRESENCE_STATUSES,
   DEVICE_PLATFORMS,
   DEFAULT_REMINDER_MINUTES,
 };

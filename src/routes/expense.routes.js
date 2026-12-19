@@ -40,9 +40,10 @@ router.get(
   expenseController.listExpenses
 );
 
-// Submit a new expense with complete bill photograph(s) (multipart/form-data)
+// Submit a new expense with complete bill photograph(s) (HR cannot add expenses)
 router.post(
   '/',
+  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER, ROLES.TEAM_MEMBER),
   uploadExpenseBills,
   validate(createExpenseSchema),
   expenseController.createExpense
@@ -71,9 +72,10 @@ router.patch(
   expenseController.rejectExpense
 );
 
-// Submitter: Edit pending/rejected expense or attach/replace bill photos
+// Submitter: Edit pending/rejected expense or attach/replace bill photos (HR cannot add/edit expenses)
 router.patch(
   '/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.TEAM_LEADER, ROLES.TEAM_MEMBER),
   uploadExpenseBills,
   validate(updateExpenseSchema),
   expenseController.updateExpense

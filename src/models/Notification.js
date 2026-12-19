@@ -5,6 +5,7 @@ const NOTIFICATION_TYPES = [
   'event_updated',
   'event_cancelled',
   'event_reminder',
+  'site_checkin',
   'expense_submitted',
   'expense_approved',
   'expense_rejected',

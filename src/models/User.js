@@ -7,7 +7,11 @@ const {
   ALL_DESIGNATIONS,
   DESIGNATIONS,
 } = require('../constants/roles');
-const { DEVICE_PLATFORMS } = require('../constants/calendar');
+const {
+  DEVICE_PLATFORMS,
+  ALL_USER_PRESENCE_STATUSES,
+  USER_PRESENCE_STATUSES,
+} = require('../constants/calendar');
 
 const fcmTokenSubSchema = new mongoose.Schema(
   {
@@ -109,10 +113,30 @@ const userSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default: null,
+      index: true,
     },
     lastLoginAt: {
       type: Date,
       default: null,
+    },
+    presenceStatus: {
+      type: String,
+      enum: ALL_USER_PRESENCE_STATUSES,
+      default: USER_PRESENCE_STATUSES.OFF_DUTY,
+      index: true,
+    },
+    lastKnownLocation: {
+      locationName: { type: String, trim: true, default: null },
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
+      mapsUrl: { type: String, default: null },
+      sitePhotoUrl: { type: String, default: null },
+      shootEvent: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'CalendarEvent',
+        default: null,
+      },
+      updatedAt: { type: Date, default: null },
     },
     fcmTokens: {
       type: [fcmTokenSubSchema],

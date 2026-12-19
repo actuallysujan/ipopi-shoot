@@ -12,14 +12,24 @@ const ALLOWED_BILL_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
-const maxFileSizeBytes = env.expenses.maxBillFileSizeMb * 1024 * 1024;
-const maxCount = env.expenses.maxBillsPerExpense;
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+]);
 
-const multerUpload = multer({
+const maxFileSizeBytes = env.expenses.maxBillFileSizeMb * 1024 * 1024;
+const maxBillCount = env.expenses.maxBillsPerExpense;
+const maxSitePhotoCount = 3;
+
+const billMulter = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: maxFileSizeBytes,
-    files: maxCount,
+    files: maxBillCount,
   },
   fileFilter: (_req, file, cb) => {
     if (!ALLOWED_BILL_MIME_TYPES.has(file.mimetype)) {
@@ -33,12 +43,36 @@ const multerUpload = multer({
     cb(null, true);
   },
 }).fields([
-  { name: 'bill', maxCount },
-  { name: 'bills', maxCount },
+  { name: 'bill', maxCount: maxBillCount },
+  { name: 'bills', maxCount: maxBillCount },
+]);
+
+const sitePhotoMulter = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: maxFileSizeBytes,
+    files: maxSitePhotoCount,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      return cb(
+        new ApiError(
+          400,
+          `Unsupported image type "${file.mimetype}". Allowed site photo formats: JPEG, PNG, WEBP, or HEIC.`
+        )
+      );
+    }
+    cb(null, true);
+  },
+}).fields([
+  { name: 'sitePhoto', maxCount: maxSitePhotoCount },
+  { name: 'sitePhotos', maxCount: maxSitePhotoCount },
+  { name: 'photo', maxCount: maxSitePhotoCount },
+  { name: 'photos', maxCount: maxSitePhotoCount },
 ]);
 
 const uploadExpenseBills = (req, res, next) => {
-  multerUpload(req, res, (err) => {
+  billMulter(req, res, (err) => {
     if (err) {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
@@ -49,11 +83,14 @@ const uploadExpenseBills = (req, res, next) => {
             )
           );
         }
-        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+        if (
+          err.code === 'LIMIT_FILE_COUNT' ||
+          err.code === 'LIMIT_UNEXPECTED_FILE'
+        ) {
           return next(
             new ApiError(
               400,
-              `You can upload up to ${maxCount} bill photographs using field name "bills" (or "bill").`
+              `You can upload up to ${maxBillCount} bill photographs using field name "bills" (or "bill").`
             )
           );
         }
@@ -67,11 +104,11 @@ const uploadExpenseBills = (req, res, next) => {
       ...((req.files && req.files.bills) || []),
     ];
 
-    if (combinedFiles.length > maxCount) {
+    if (combinedFiles.length > maxBillCount) {
       return next(
         new ApiError(
           400,
-          `Maximum ${maxCount} bill photographs allowed per expense.`
+          `Maximum ${maxBillCount} bill photographs allowed per expense.`
         )
       );
     }
@@ -81,7 +118,64 @@ const uploadExpenseBills = (req, res, next) => {
   });
 };
 
+const uploadSitePhotos = (req, res, next) => {
+  const contentType = req.headers['content-type'] || '';
+  if (!contentType.includes('multipart/form-data')) {
+    req.sitePhotoFiles = [];
+    return next();
+  }
+
+  sitePhotoMulter(req, res, (err) => {
+    if (err) {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return next(
+            new ApiError(
+              400,
+              `Site photo exceeds the ${env.expenses.maxBillFileSizeMb}MB size limit.`
+            )
+          );
+        }
+        if (
+          err.code === 'LIMIT_FILE_COUNT' ||
+          err.code === 'LIMIT_UNEXPECTED_FILE'
+        ) {
+          return next(
+            new ApiError(
+              400,
+              `Upload up to ${maxSitePhotoCount} site photographs using field name "sitePhoto" (or "photo").`
+            )
+          );
+        }
+        return next(new ApiError(400, err.message));
+      }
+      return next(err);
+    }
+
+    const combinedFiles = [
+      ...((req.files && req.files.sitePhoto) || []),
+      ...((req.files && req.files.sitePhotos) || []),
+      ...((req.files && req.files.photo) || []),
+      ...((req.files && req.files.photos) || []),
+    ];
+
+    if (combinedFiles.length > maxSitePhotoCount) {
+      return next(
+        new ApiError(
+          400,
+          `Maximum ${maxSitePhotoCount} site photographs allowed per check-in.`
+        )
+      );
+    }
+
+    req.sitePhotoFiles = combinedFiles;
+    next();
+  });
+};
+
 module.exports = {
   uploadExpenseBills,
+  uploadSitePhotos,
   ALLOWED_BILL_MIME_TYPES,
+  ALLOWED_IMAGE_MIME_TYPES,
 };
